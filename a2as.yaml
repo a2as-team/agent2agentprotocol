@@ -1,0 +1,187 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: gandhiraketla/agent2agentprotocol
+    source: https://github.com/gandhiraketla/agent2agentprotocol
+    branch: main
+    commit: "42cffced"
+    scope: [backend/host/host_agent.py, backend/host/remote_agent_connection.py, backend/host/server.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:45:32Z'
+    url: https://a2as.org/certified/agents/gandhiraketla/agent2agentprotocol
+  signatures:
+    digest: sha256:kgjnRqiRN2E-4A0LcqFOUVz-7oushleNHaFblioaTcY
+    key: ed25519:EnUpqxIOIds2YjP0N7chxqCY-x2jnDk26s72Yh5sEvc
+    sig: ed25519:BeyKLijPv_Zyyo6_bix6oMlKttokYk1qco8252lMCI-YM1-rAlPxwFE_uNaOX3iDuNO6lOmz-of0DXXsnR9pBw
+
+agents:
+  agent.create_agent:
+    type: factory
+    models: [gemini-2.0-flash-001]
+    tools: [list_remote_agents, send_task]
+    params:
+      name: host_agent
+      instruction: self.root_instruction
+      before_model_callback: self.before_model_callback
+      description: This agent orchestrates the decomposition of the user request into tasks that can be performed by the child
+        agents.
+      function: create_agent
+
+models:
+  gemini-2.0-flash-001:
+    type: literal
+    agents: [agent.create_agent]
+
+tools:
+  list_remote_agents:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.list_remote_agents
+      description: List the available remote agents you can use to delegate the task.
+  send_task:
+    type: function
+    agents: [agent.create_agent]
+    params:
+      module: self.send_task
+      description: |-
+        Sends a task to a remote agent non-streaming.
+
+        This will send a message to the remote agent named agent_name.
+
+        Args:
+          agent_name: The name of the agent to send the task to.
+          message: The message to send to the agent for the task.
+          tool_context: The tool context this method runs in.
+
+        Yields:
+          A dictionary of JSON data.
+
+imports:
+  A2ACardResolver: common.client.A2ACardResolver
+  A2AClient: common.client.A2AClient
+  A2AServer: server.A2AServer
+  Agent: google.adk.Agent
+  AgentCard: common.types.AgentCard
+  asyncio: asyncio
+  base64: base64
+  BaseModel: pydantic.BaseModel
+  Callable: typing.Callable
+  CallbackContext: google.adk.agents.callback_context.CallbackContext
+  Content: google.genai.types.Content
+  CORSMiddleware: fastapi.middleware.cors.CORSMiddleware
+  DataPart: common.types.DataPart
+  FastAPI: fastapi.FastAPI
+  functools: functools
+  HostAgent: host_agent.HostAgent
+  InMemorySessionService: google.adk.sessions.InMemorySessionService
+  InMemoryTaskManager: task_manager.InMemoryTaskManager
+  InvocationContext: google.adk.agents.invocation_context.InvocationContext
+  json: json
+  JSONResponse: fastapi.responses.JSONResponse
+  List: typing.List
+  load_dotenv: dotenv.load_dotenv
+  Message: common.types.Message
+  Optional: typing.Optional
+  os: os
+  Part: common.types.Part
+  Path: pathlib.Path
+  ReadonlyContext: google.adk.agents.readonly_context.ReadonlyContext
+  RemoteAgentConnections: host.remote_agent_connection.RemoteAgentConnections
+  Runner: google.adk.runners.Runner
+  sys: sys
+  Task: common.types.Task
+  TaskArtifactUpdateEvent: common.types.TaskArtifactUpdateEvent
+  TaskManager: task_manager.TaskManager
+  TaskSendParams: common.types.TaskSendParams
+  TaskState: common.types.TaskState
+  TaskStatus: common.types.TaskStatus
+  TaskStatusUpdateEvent: common.types.TaskStatusUpdateEvent
+  TaskUpdateCallback: host.remote_agent_connection.TaskUpdateCallback
+  TextPart: common.types.TextPart
+  threading: threading
+  ToolContext: google.adk.tools.tool_context.ToolContext
+  types: google.genai.types
+  uuid: uuid
+  uvicorn: uvicorn
+  WebSocket: fastapi.WebSocket
+  WebSocketDisconnect: fastapi.WebSocketDisconnect
+
+functions:
+  __init__:
+    type: sync
+    module: backend.host.host_agent
+    args: [self, remote_agent_addresses, task_callback]
+  before_model_callback:
+    type: sync
+    module: backend.host.host_agent
+    args: [self, callback_context, llm_request]
+  check_state:
+    type: sync
+    module: backend.host.host_agent
+    args: [self, context]
+  convert_part:
+    type: sync
+    module: backend.host.host_agent
+    args: [part, tool_context]
+  convert_parts:
+    type: sync
+    module: backend.host.host_agent
+    args: [parts, tool_context]
+  create_agent:
+    type: sync
+    module: backend.host.host_agent
+    args: [self]
+    params:
+      returns: Agent
+  get_agent:
+    type: sync
+    module: backend.host.remote_agent_connection
+    args: [self]
+    params:
+      returns: AgentCard
+  list_remote_agents:
+    type: sync
+    module: backend.host.host_agent
+    args: [self]
+  merge_metadata:
+    type: sync
+    module: backend.host.remote_agent_connection
+    args: [target, source]
+  query_handler:
+    type: async
+    module: backend.host.server
+    args: [request]
+  register_agent_card:
+    type: sync
+    module: backend.host.host_agent
+    args: [self, card]
+  root_instruction:
+    type: sync
+    module: backend.host.host_agent
+    args: [self, context]
+    params:
+      returns: str
+  send_task:
+    type: async
+    module: backend.host.host_agent
+    args: [self, agent_name, message, tool_context]
+  websocket_endpoint:
+    type: async
+    module: backend.host.server
+    args: [websocket]
+
+files:
+  "..":
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), ".."]
+  .env:
+    type: literal
+    actions: [read]
+    params:
+      path: [root_dir]
